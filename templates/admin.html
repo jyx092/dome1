@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统管理后台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 管理后台样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .admin-header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-header h1 {
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back-link {
+            color: #4a6ee0;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: 1px solid #4a6ee0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .back-link:hover {
+            background: #4a6ee0;
+            color: white;
+        }
+
+        .admin-tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px 10px 0 0;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 20px;
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            color: #6c757d;
+        }
+
+        .tab-btn:hover {
+            background: #f8f9fa;
+        }
+
+        .tab-btn.active {
+            background: #4a6ee0;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 0 0 10px 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #e9ecef;
+        }
+
+        .card h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #4a6ee0;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-text {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #4a6ee0;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3a5ec0;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .keywords-list, .voices-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .keyword-item, .voice-item {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s;
+        }
+
+        .keyword-item:hover, .voice-item:hover {
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .keyword-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .keyword-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            background: #e3f2fd;
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        .keyword-responses {
+            color: #495057;
+            line-height: 1.6;
+        }
+
+        .response-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .response-item:last-child {
+            border-bottom: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #ced4da;
+        }
+
+        .system-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #4a6ee0;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .admin-tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                width: 100%;
+                justify-content: flex-start;
+                padding: 15px 20px;
+            }
+
+            .system-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 头部 -->
+        <div class="admin-header">
+            <h1>
+                <i class="fas fa-cogs"></i>
+                系统管理后台
+            </h1>
+            <a href="/" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                返回主界面
+            </a>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="system-stats">
+            <div class="stat-card">
+                <i class="fas fa-key" style="font-size: 24px; color: #4a6ee0;"></i>
+                <div class="stat-number" id="keywordCount">0</div>
+                <div class="stat-label">关键词数量</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-microphone-alt" style="font-size: 24px; color: #28a745;"></i>
+                <div class="stat-number" id="voiceCount">0</div>
+                <div class="stat-label">声音配置</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-database" style="font-size: 24px; color: #6c757d;"></i>
+                <div class="stat-number" id="audioCount">0</div>
+                <div class="stat-label">音频文件</div>
+            </div>
+        </div>
+
+        <!-- 标签页 -->
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="showTab('keywords')">
+                <i class="fas fa-key"></i>
+                关键词管理
+            </button>
+            <button class="tab-btn" onclick="showTab('voices')">
+                <i class="fas fa-microphone-alt"></i>
+                声音管理
+            </button>
+            <button class="tab-btn" onclick="showTab('system')">
+                <i class="fas fa-sliders-h"></i>
+                系统设置
+            </button>
+        </div>
+
+        <!-- 关键词管理 -->
+        <div id="keywords-tab" class="tab-content active">
+            <div class="card">
+                <h3><i class="fas fa-plus-circle"></i> 添加关键词</h3>
+                <div class="form-group">
+                    <label class="form-label">关键词</label>
+                    <input type="text" id="keywordInput" class="form-control" 
+                           placeholder="例如：天气、时间、帮助..." required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">回复话术（每行一个）</label>
+                    <textarea id="responsesInput" class="form-control" 
+                              placeholder="例如：&#10;今天天气很好&#10;建议出门走走&#10;阳光明媚" 
+                              rows="5" required></textarea>
+                    <div class="form-text">每行代表一个独立的回复话术，系统会随机选择</div>
+                </div>
+                <button class="btn btn-primary" onclick="addKeyword()">
+                    <i class="fas fa-save"></i> 保存关键词
+                </button>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-list"></i> 关键词列表</h3>
+                <div id="keywordsList" class="keywords-list">
+                    <!-- 关键词列表通过JavaScript动态加载 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 声音管理 -->
+        <div id="voices-tab" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-upload"></i> 上传声音样本</h3>
+                <div class="form-group">
+                    <label class="form-label">声音名称</label>
+                    <input type="text" id="voiceName" class="form-control" 
+                           placeholder="例如：客服声音、我的声音..." required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">描述</label>
+                    <textarea id="voiceDescription" class="form-control" 
+                              placeholder="声音样本的描述信息..." rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">上传音频文件</label>
+                    <input type="file" id="voiceFile" class="form-control" 
+                           accept=".wav,.mp3,.ogg,.flac" required>
+                    <div class="form-text">
+                        支持 WAV、MP3、OGG、FLAC 格式，建议时长5-30秒，清晰无噪音
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="uploadVoiceAdmin()">
+                    <i class="fas fa-upload"></i> 上传声音
+                </button>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-database"></i> 声音库</h3>
+                <div id="voicesList" class="voices-list">
+                    <!-- 声音列表通过JavaScript动态加载 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 系统设置 -->
+        <div id="system-tab" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-info-circle"></i> 系统信息</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                    <div>
+                        <strong>系统版本:</strong> 2.0.0
+                    </div>
+                    <div>
+                        <strong>数据存储:</strong> JSON文件
+                    </div>
+                    <div>
+                        <strong>音频格式:</strong> WAV
+                    </div>
+                    <div>
+                        <strong>关键词数量:</strong> <span id="infoKeywordCount">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-tools"></i> 系统工具</h3>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="reloadKeywords()">
+                        <i class="fas fa-sync-alt"></i> 重新加载关键词
+                    </button>
+                    <button class="btn btn-success" onclick="exportData()">
+                        <i class="fas fa-download"></i> 导出数据
+                    </button>
+                    <button class="btn btn-danger" onclick="resetSystem()">
+                        <i class="fas fa-redo-alt"></i> 重置系统
+                    </button>
+                </div>
+                <div class="form-text" style="margin-top: 10px;">
+                    注意：重置系统将清除所有自定义数据，恢复默认设置
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 管理后台JavaScript ==========
+
+        /**
+         * 切换标签页
+         * @param {string} tabName - 标签页名称
+         */
+        function showTab(tabName) {
+            // 隐藏所有标签页
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // 移除所有标签按钮的激活状态
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // 显示选中的标签页
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+
+            // 激活对应的按钮
+            event.target.classList.add('active');
+
+            // 加载对应标签页的数据
+            if (tabName === 'keywords') {
+                loadKeywords();
+            } else if (tabName === 'voices') {
+                loadVoices();
+            } else if (tabName === 'system') {
+                loadSystemInfo();
+            }
+        }
+
+        /**
+         * 加载关键词列表
+         */
+        async function loadKeywords() {
+            try {
+                const response = await fetch('/api/keywords');
+                if (response.ok) {
+                    const keywords = await response.json();
+
+                    // 更新统计信息
+                    document.getElementById('keywordCount').textContent = keywords.length;
+                    document.getElementById('infoKeywordCount').textContent = keywords.length;
+
+                    const keywordsList = document.getElementById('keywordsList');
+
+                    // 如果没有关键词，显示空状态
+                    if (keywords.length === 0) {
+                        keywordsList.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-key"></i>
+                                <h3>暂无关键词</h3>
+                                <p>请先添加关键词</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    // 清空列表
+                    keywordsList.innerHTML = '';
+
+                    // 添加每个关键词
+                    keywords.forEach(keyword => {
+                        const responsesHtml = keyword.responses.map(response => 
+                            `<div class="response-item">${response}</div>`
+                        ).join('');
+
+                        const keywordDiv = document.createElement('div');
+                        keywordDiv.className = 'keyword-item';
+                        keywordDiv.innerHTML = `
+                            <div class="keyword-header">
+                                <span class="keyword-text">${keyword.keyword}</span>
+                                <button class="btn btn-danger" onclick="deleteKeyword('${keyword.keyword}')">
+                                    <i class="fas fa-trash"></i> 删除
+                                </button>
+                            </div>
+                            <div class="keyword-responses">
+                                ${responsesHtml}
+                            </div>
+                        `;
+
+                        keywordsList.appendChild(keywordDiv);
+                    });
+                }
+            } catch (error) {
+                console.error('加载关键词失败:', error);
+                document.getElementById('keywordsList').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>加载失败</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        /**
+         * 添加关键词
+         */
+        async function addKeyword() {
+            const keyword = document.getElementById('keywordInput').value.trim();
+            const responsesText = document.getElementById('responsesInput').value.trim();
+
+            if (!keyword) {
+                alert('请输入关键词');
+                return;
+            }
+
+            if (!responsesText) {
+                alert('请输入回复话术');
+                return;
+            }
+
+            // 将文本分割为回复列表
+            const responses = responsesText.split('\n')
+                .map(r => r.trim())
+                .filter(r => r.length > 0);
+
+            try {
+                const response = await fetch('/api/add_keyword', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        keyword: keyword,
+                        responses: responses
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('关键词添加成功！');
+
+                    // 清空表单
+                    document.getElementById('keywordInput').value = '';
+                    document.getElementById('responsesInput').value = '';
+
+                    // 重新加载关键词列表
+                    loadKeywords();
+                } else {
+                    alert('添加失败: ' + data.error);
+                }
+            } catch (error) {
+                alert('添加失败: ' + error.message);
+            }
+        }
+
+        /**
+         * 删除关键词
+         * @param {string} keyword - 要删除的关键词
+         */
+        async function deleteKeyword(keyword) {
+            if (!confirm(`确定要删除关键词 "${keyword}" 吗？`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/delete_keyword/${encodeURIComponent(keyword)}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('删除成功！');
+                    loadKeywords();
+                } else {
+                    alert('删除失败: ' + data.error);
+                }
+            } catch (error) {
+                alert('删除失败: ' + error.message);
+            }
+        }
+
+        /**
+         * 加载声音配置列表
+         */
+        async function loadVoices() {
+            try {
+                const response = await fetch('/api/voices');
+                if (response.ok) {
+                    const data = await response.json();
+
+                    if (data.success) {
+                        // 更新统计信息
+                        document.getElementById('voiceCount').textContent = data.voices.length;
+
+                        const voicesList = document.getElementById('voicesList');
+
+                        // 如果没有声音配置，显示空状态
+                        if (data.voices.length === 0) {
+                            voicesList.innerHTML = `
+                                <div class="empty-state">
+                                    <i class="fas fa-microphone-alt"></i>
+                                    <h3>暂无声音配置</h3>
+                                    <p>请先上传声音样本</p>
+                                </div>
+                            `;
+                            return;
+                        }
+
+                        // 清空列表
+                        voicesList.innerHTML = '';
+
+                        // 添加每个声音配置
+                        data.voices.forEach(voice => {
+                            const voiceDiv = document.createElement('div');
+                            voiceDiv.className = 'voice-item';
+                            voiceDiv.innerHTML = `
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong>${voice.name}</strong>
+                                        ${voice.is_default ? '<span style="background: #28a745; color: white; padding: 3px 10px; border-radius: 10px; font-size: 12px; margin-left: 10px;">默认</span>' : ''}
+                                    </div>
+                                    <button class="btn btn-danger" onclick="deleteVoice('${voice.id}')">
+                                        <i class="fas fa-trash"></i> 删除
+                                    </button>
+                                </div>
+                                <div style="color: #6c757d; margin: 10px 0;">${voice.description || '无描述'}</div>
+                                <div style="font-size: 12px; color: #6c757d;">
+                                    创建时间: ${new Date(voice.created_at).toLocaleString()}
+                                </div>
+                            `;
+
+                            voicesList.appendChild(voiceDiv);
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('加载声音配置失败:', error);
+                document.getElementById('voicesList').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>加载失败</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        /**
+         * 上传声音（管理后台）
+         */
+        async function uploadVoiceAdmin() {
+            const name = document.getElementById('voiceName').value.trim();
+            const description = document.getElementById('voiceDescription').value.trim();
+            const fileInput = document.getElementById('voiceFile');
+            const file = fileInput.files[0];
+
+            if (!name) {
+                alert('请输入声音名称');
+                return;
+            }
+
+            if (!file) {
+                alert('请选择音频文件');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('audio', file);
+            formData.append('name', name);
+            formData.append('description', description);
+
+            try {
+                const response = await fetch('/api/upload_voice', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('声音样本上传成功！');
+
+                    // 清空表单
+                    document.getElementById('voiceName').value = '';
+                    document.getElementById('voiceDescription').value = '';
+                    document.getElementById('voiceFile').value = '';
+
+                    // 重新加载声音配置
+                    loadVoices();
+                } else {
+                    alert('上传失败: ' + data.error);
+                }
+            } catch (error) {
+                alert('上传失败: ' + error.message);
+            }
+        }
+
+        /**
+         * 删除声音配置
+         * @param {string} voiceId - 声音ID
+         */
+        async function deleteVoice(voiceId) {
+            if (!confirm('确定要删除这个声音配置吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/delete_voice/${voiceId}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('删除成功！');
+                    loadVoices();
+                } else {
+                    alert('删除失败: ' + data.error);
+                }
+            } catch (error) {
+                alert('删除失败: ' + error.message);
+            }
+        }
+
+        /**
+         * 加载系统信息
+         */
+        async function loadSystemInfo() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('audioCount').textContent = data.stats.audio_count;
+                }
+            } catch (error) {
+                console.error('加载统计信息失败:', error);
+            }
+        }
+
+        /**
+         * 重新加载关键词
+         */
+        async function reloadKeywords() {
+            try {
+                const response = await fetch('/api/reload_keywords', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('关键词重新加载成功！');
+                    loadKeywords();
+                } else {
+                    alert('重新加载失败: ' + data.error);
+                }
+            } catch (error) {
+                alert('重新加载失败: ' + error.message);
+            }
+        }
+
+        /**
+         * 导出数据（占位函数）
+         */
+        function exportData() {
+            alert('数据导出功能开发中...');
+            // TODO: 实现数据导出功能
+        }
+
+        /**
+         * 重置系统
+         */
+        async function resetSystem() {
+            if (!confirm('警告：这将重置所有系统数据，包括关键词和声音配置。确定要继续吗？')) {
+                return;
+            }
+
+            if (!confirm('最后确认：这将不可恢复地清除所有自定义数据！')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/reset', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('系统重置成功！页面将刷新...');
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    alert('重置失败: ' + data.error);
+                }
+            } catch (error) {
+                alert('重置失败: ' + error.message);
+            }
+        }
+
+        // ========== 页面初始化 ==========
+
+        /**
+         * 页面加载完成时的初始化
+         */
+        window.onload = function() {
+            // 加载初始数据
+            loadKeywords();
+            loadVoices();
+            loadSystemInfo();
+        };
+    </script>
+</body>
+</html>

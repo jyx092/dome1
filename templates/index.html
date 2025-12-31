@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能语音对话系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ========== 全局样式 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        /* ========== 头部样式 ========== */
+        .header {
+            background: linear-gradient(135deg, #4a6ee0 0%, #6a45a2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        /* ========== 主要内容区域 ========== */
+        .content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ========== 面板样式 ========== */
+        .panel {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #e9ecef;
+        }
+
+        .panel h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+
+        /* ========== 输入区域 ========== */
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4a6ee0;
+        }
+
+        /* ========== 声音选择区域 ========== */
+        .voice-select {
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-top: 10px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: #4a6ee0;
+        }
+
+        .form-text {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        /* ========== 按钮组 ========== */
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4a6ee0 0%, #6a45a2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 110, 224, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        /* ========== 响应区域 ========== */
+        .response-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .response-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            min-height: 150px;
+        }
+
+        .response-box h3 {
+            color: #495057;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .response-text {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #2c3e50;
+        }
+
+        /* ========== 关键词标签 ========== */
+        .keyword-tag {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 15px;
+            font-weight: 500;
+        }
+
+        /* ========== 音频播放器 ========== */
+        .audio-player {
+            margin-top: 20px;
+        }
+
+        audio {
+            width: 100%;
+            border-radius: 8px;
+        }
+
+        .audio-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        /* ========== 状态提示 ========== */
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status.visible {
+            display: block;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-processing {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        /* ========== 声音上传区域 ========== */
+        .voice-upload {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border: 2px dashed #dee2e6;
+            text-align: center;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #4a6ee0;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        .upload-btn:hover {
+            background: #3a5ec0;
+        }
+
+        /* ========== 底部 ========== */
+        .footer {
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #e9ecef;
+            background: #f8f9fa;
+        }
+
+        .footer a {
+            color: #4a6ee0;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-microphone-alt"></i>
+                智能语音对话系统
+            </h1>
+            <p>输入文字，获取智能语音回复</p>
+        </div>
+
+        <!-- 主要内容 -->
+        <div class="content">
+            <!-- 左侧：输入区域 -->
+            <div class="panel">
+                <h2><i class="fas fa-keyboard"></i> 输入对话</h2>
+                <div class="input-section">
+                    <textarea id="inputText" placeholder="请输入您的问题或语句...例如：你好，今天天气怎么样？"></textarea>
+
+                    <!-- 声音选择区域 -->
+                    <div class="voice-select">
+                        <h3><i class="fas fa-user-circle"></i> 选择声音</h3>
+                        <select id="voiceSelect" class="form-select">
+                            <option value="default">默认系统声音</option>
+                        </select>
+                        <div class="form-text">选择用于回复的声音</div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i> 发送
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearInput()">
+                            <i class="fas fa-trash"></i> 清空
+                        </button>
+                    </div>
+
+                    <div id="status" class="status"></div>
+
+                    <!-- 声音上传区域 -->
+                    <div class="voice-upload">
+                        <h3><i class="fas fa-upload"></i> 上传您的声音</h3>
+                        <p>上传WAV/MP3文件，系统将学习您的声音特征</p>
+                        <input type="file" id="voiceFile" accept=".wav,.mp3,.ogg,.flac" style="display: none;" onchange="uploadVoice()">
+                        <div class="upload-btn" onclick="document.getElementById('voiceFile').click()">
+                            <i class="fas fa-cloud-upload-alt"></i> 选择文件
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：响应区域 -->
+            <div class="panel">
+                <h2><i class="fas fa-comment-dots"></i> 系统回复</h2>
+                <div class="response-section">
+                    <div class="response-box">
+                        <h3>文本回复</h3>
+                        <div id="responseText" class="response-text">等待您的输入...</div>
+                        <div id="keywordDisplay"></div>
+                    </div>
+
+                    <div class="response-box">
+                        <h3>语音回复</h3>
+                        <div class="audio-player">
+                            <audio id="audioPlayer" controls></audio>
+                            <div class="audio-controls">
+                                <button class="btn btn-primary btn-small" onclick="playAudio()">
+                                    <i class="fas fa-play"></i> 播放
+                                </button>
+                                <button class="btn btn-secondary btn-small" onclick="pauseAudio()">
+                                    <i class="fas fa-pause"></i> 暂停
+                                </button>
+                                <button class="btn btn-secondary btn-small" onclick="stopAudio()">
+                                    <i class="fas fa-stop"></i> 停止
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部 -->
+        <div class="footer">
+            <a href="/admin">
+                <i class="fas fa-cog"></i> 管理后台
+            </a>
+            <span style="margin: 0 10px; color: #6c757d;">|</span>
+            <span style="color: #6c757d;">版本 2.0.0</span>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // ========== 全局函数 ==========
+
+        /**
+         * 显示状态消息
+         * @param {string} message - 消息内容
+         * @param {string} type - 消息类型 (success, error, processing, info)
+         */
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status status-${type} visible`;
+
+            // 自动隐藏成功消息（3秒后）
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusDiv.className = 'status';
+                }, 3000);
+            }
+        }
+
+        /**
+         * 加载可用声音列表
+         */
+        async function loadAvailableVoices() {
+            try {
+                const response = await fetch('/api/available_voices');
+                if (!response.ok) throw new Error('网络响应异常');
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const voiceSelect = document.getElementById('voiceSelect');
+
+                    // 清空现有选项（保留默认选项）
+                    voiceSelect.innerHTML = '<option value="default">默认系统声音</option>';
+
+                    // 添加其他声音选项
+                    data.voices.forEach(voice => {
+                        if (voice.id !== 'default') {
+                            const option = document.createElement('option');
+                            option.value = voice.id;
+                            option.textContent = voice.name + (voice.is_default ? ' (默认)' : '');
+                            voiceSelect.appendChild(option);
+                        }
+                    });
+
+                    console.log(`✅ 加载了 ${data.voices.length} 个声音`);
+                }
+            } catch (error) {
+                console.error('❌ 加载声音列表失败:', error);
+                showStatus('加载声音列表失败', 'error');
+            }
+        }
+
+        /**
+         * 发送消息到服务器进行处理
+         */
+        async function sendMessage() {
+            const inputText = document.getElementById('inputText').value.trim();
+            const voiceSelect = document.getElementById('voiceSelect');
+            const selectedVoice = voiceSelect.value;
+
+            // 验证输入
+            if (!inputText) {
+                showStatus('请输入内容', 'error');
+                return;
+            }
+
+            // 显示处理状态
+            showStatus('正在处理您的请求...', 'processing');
+
+            // 清空之前的显示
+            document.getElementById('responseText').textContent = '处理中...';
+            document.getElementById('keywordDisplay').innerHTML = '';
+
+            // 清除之前的音频
+            const audioPlayer = document.getElementById('audioPlayer');
+            audioPlayer.src = '';
+
+            try {
+                // 发送POST请求到API
+                const response = await fetch('/api/process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        text: inputText,
+                        voice_id: selectedVoice 
+                    })
+                });
+
+                // 解析响应
+                const data = await response.json();
+
+                // 处理响应
+                if (data.success) {
+                    // 显示回复文本
+                    document.getElementById('responseText').textContent = data.response;
+
+                    // 显示关键词（如果匹配到）
+                    if (data.keyword) {
+                        document.getElementById('keywordDisplay').innerHTML = 
+                            `<div class="keyword-tag">匹配关键词: ${data.keyword}</div>`;
+                    }
+
+                    // 显示使用的声音
+                    if (data.voice_id && data.voice_id !== 'default') {
+                        const voiceInfo = document.createElement('div');
+                        voiceInfo.className = 'keyword-tag';
+                        voiceInfo.style.marginTop = '10px';
+                        voiceInfo.style.background = '#e8f5e9';
+                        voiceInfo.style.color = '#2e7d32';
+                        voiceInfo.textContent = `使用声音: ${data.voice_id}`;
+                        document.getElementById('keywordDisplay').appendChild(voiceInfo);
+                    }
+
+                    // 处理音频数据
+                    if (data.audio) {
+                        // 创建Blob URL
+                        const byteCharacters = atob(data.audio);
+                        const byteNumbers = new Array(byteCharacters.length);
+
+                        for (let i = 0; i < byteCharacters.length; i++) {
+                            byteNumbers[i] = byteCharacters.charCodeAt(i);
+                        }
+
+                        const byteArray = new Uint8Array(byteNumbers);
+                        const blob = new Blob([byteArray], { type: 'audio/wav' });
+                        const audioUrl = URL.createObjectURL(blob);
+
+                        audioPlayer.src = audioUrl;
+
+                        // 音频加载完成事件
+                        audioPlayer.onloadeddata = function() {
+                            console.log('✅ 音频加载完成，时长:', audioPlayer.duration, '秒');
+                            showStatus('语音回复生成成功！点击播放按钮收听', 'success');
+                        };
+
+                        // 音频加载错误事件
+                        audioPlayer.onerror = function(e) {
+                            console.error('❌ 音频加载失败:', e);
+                            showStatus('音频加载失败，请重试', 'error');
+                        };
+
+                        // 不自动播放，等待用户点击
+                        showStatus('语音回复已生成，请点击播放按钮', 'success');
+                    } else if (data.has_audio === false) {
+                        showStatus(data.message || '文本回复已生成，但未生成语音', 'info');
+                    } else {
+                        showStatus('文本回复已生成', 'success');
+                    }
+                } else {
+                    // 处理失败
+                    showStatus(data.error || '处理失败', 'error');
+                    document.getElementById('responseText').textContent = data.message || '处理失败';
+                }
+
+            } catch (error) {
+                console.error('❌ 请求失败:', error);
+                showStatus('请求失败: ' + error.message, 'error');
+                document.getElementById('responseText').textContent = '请求失败: ' + error.message;
+            }
+        }
+
+        /**
+         * 上传声音文件
+         */
+        async function uploadVoice() {
+            const fileInput = document.getElementById('voiceFile');
+            const file = fileInput.files[0];
+
+            if (!file) return;
+
+            // 检查文件大小（限制50MB）
+            if (file.size > 50 * 1024 * 1024) {
+                showStatus('文件太大，请选择小于50MB的文件', 'error');
+                fileInput.value = '';
+                return;
+            }
+
+            showStatus('正在上传声音文件...', 'processing');
+
+            const formData = new FormData();
+            formData.append('audio', file);
+            formData.append('name', '我的声音样本');
+
+            try {
+                const response = await fetch('/api/upload_voice', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus('声音样本上传成功！', 'success');
+                    // 重新加载声音列表
+                    loadAvailableVoices();
+                } else {
+                    showStatus('上传失败: ' + data.error, 'error');
+                }
+
+                // 清空文件输入
+                fileInput.value = '';
+
+            } catch (error) {
+                showStatus('上传失败: ' + error.message, 'error');
+                fileInput.value = '';
+            }
+        }
+
+        // ========== 音频控制函数 ==========
+
+        function playAudio() {
+            const audioPlayer = document.getElementById('audioPlayer');
+            if (audioPlayer.src) {
+                audioPlayer.play().then(() => {
+                    console.log('✅ 音频开始播放');
+                }).catch(e => {
+                    console.error('❌ 播放失败:', e);
+                    showStatus('播放失败: ' + e.message, 'error');
+                });
+            } else {
+                showStatus('请先发送消息生成音频', 'error');
+            }
+        }
+
+        function pauseAudio() {
+            const audioPlayer = document.getElementById('audioPlayer');
+            audioPlayer.pause();
+        }
+
+        function stopAudio() {
+            const audioPlayer = document.getElementById('audioPlayer');
+            audioPlayer.pause();
+            audioPlayer.currentTime = 0;
+        }
+
+        // ========== 工具函数 ==========
+
+        /**
+         * 清空输入和显示
+         */
+        function clearInput() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('responseText').textContent = '等待您的输入...';
+            document.getElementById('keywordDisplay').innerHTML = '';
+            document.getElementById('audioPlayer').src = '';
+            document.getElementById('status').className = 'status';
+        }
+
+        // ========== 事件监听 ==========
+
+        // 键盘快捷键：Enter发送，Ctrl+Enter换行
+        document.getElementById('inputText').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.ctrlKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // ========== 页面初始化 ==========
+
+        /**
+         * 页面加载完成时的初始化
+         */
+        window.onload = function() {
+            showStatus('系统就绪，请输入内容开始对话', 'success');
+            loadAvailableVoices();
+        };
+    </script>
+</body>
+</html>
